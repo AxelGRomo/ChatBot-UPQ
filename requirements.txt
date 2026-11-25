@@ -3,5 +3,5 @@ numpy
 scikit-learn
 matplotlib
 joblib
-streamlit
+streamlit>=1.40
 jupyter
