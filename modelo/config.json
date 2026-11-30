@@ -1,0 +1,4 @@
+{
+  "umbral": 0.4,
+  "modelo": "SVM lineal (calibrado)"
+}

@@ -1,18 +1,25 @@
 """UPQ Assistant (Streamlit). Carga el modelo, recibe el input, aplica fallback y responde."""
 import base64
 import html
+import json
 import os
 import re
 import time
 from datetime import datetime
 
 import joblib
-import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 from preprocesamiento import limpiar_texto
 
-UMBRAL = 0.45                   # confianza mínima; por debajo se activa el fallback
+def _umbral():
+    """Umbral calibrado por entrenar.py (modelo/config.json); 0.45 si el archivo no existe."""
+    try:
+        return float(json.load(open("modelo/config.json", encoding="utf-8"))["umbral"])
+    except Exception:
+        return 0.45
+
+UMBRAL = _umbral()              # confianza mínima; por debajo se activa el fallback
 LOGO = "assets/logo_upq.png"    # opcional: logo de la UPQ
 SITIO = "https://www.upq.mx"
 PAUSA_ESCRIBIENDO = 1.2         # segundos de la animación "Preparando respuesta"
@@ -24,7 +31,9 @@ ETIQUETAS = {
     "saludo": "Saludo", "despedida": "Despedida", "ubicacion": "Ubicación", "carreras": "Oferta educativa",
     "admision": "Admisión", "costos": "Costos", "becas": "Becas", "inscripcion": "Inscripciones",
     "calendario": "Calendario escolar", "contacto": "Contacto", "servicio_estadia": "Servicio social y estadías",
-    "titulacion": "Titulación", "servicios_estudiantiles": "Servicios estudiantiles",
+    "titulacion": "Titulación", "servicios_estudiantiles": "Servicios estudiantiles", "posgrado": "Posgrado",
+    "institucion": "Institución", "deporte_cultura": "Deporte y cultura", "idiomas": "Lengua extranjera",
+    "transparencia": "Transparencia",
 }
 SIN_FUENTE = {"saludo", "despedida", "fallback"}   # intenciones que no muestran tarjeta de fuente oficial
 NAVEGACION = [  # (icono Material, texto, pregunta enviada al clasificador)
@@ -61,7 +70,8 @@ P_OK = '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'
 def cargar():
     modelo = joblib.load("modelo/modelo.pkl")
     vec = joblib.load("modelo/vectorizador.pkl")
-    resp = pd.read_csv("data/corpus_upq.csv").drop_duplicates("intencion").set_index("intencion")["respuesta"].to_dict()
+    with open("modelo/respuestas.json", encoding="utf-8") as f:      # generado por entrenar.py
+        resp = json.load(f)
     return modelo, vec, resp
 
 modelo, vec, respuestas = cargar()
@@ -70,7 +80,7 @@ def responder(texto):
     probs = modelo.predict_proba(vec.transform([limpiar_texto(texto)]))[0]
     i = probs.argmax()
     intencion, conf = modelo.classes_[i], float(probs[i])
-    if conf < UMBRAL:
+    if intencion == "fuera_de_tema" or conf < UMBRAL:
         return FALLBACK, "fallback", conf
     return respuestas[intencion], intencion, conf
 
@@ -349,7 +359,7 @@ st.markdown("""
 def acerca():
     st.write("Asistente universitario local para resolver preguntas frecuentes de la Universidad Politécnica de "
              "Querétaro. Usa aprendizaje supervisado con scikit-learn: vectoriza tu pregunta con TF-IDF y un "
-             "clasificador SVM lineal la asigna a una de 13 intenciones, de las que obtiene la respuesta oficial.")
+             f"clasificador entrenado la asigna a una de {len(modelo.classes_) - 1} intenciones, de las que obtiene la respuesta.")
     st.write(f"Si la confianza del modelo es menor a {UMBRAL:.0%}, el asistente te pedirá reformular la pregunta. "
              "Todo se ejecuta en tu equipo, sin APIs ni servicios en la nube.")
     if st.button("Entendido", type="primary"):

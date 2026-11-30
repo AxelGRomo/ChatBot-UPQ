@@ -1,0 +1,5 @@
+texto,real,pred,confianza
+cuanto cuesta entrar a la upq,costos,admision,0.63
+no me deja entrar al sitio del alumno,inscripcion,admision,0.25
+que tiempo hara manana,fuera_de_tema,despedida,0.43
+cuanto cuesta un iphone,fuera_de_tema,costos,0.85

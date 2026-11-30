@@ -1,0 +1,7 @@
+texto,real,pred,confianza
+cuanto cuesta entrar a la upq,costos,admision,0.44
+que tiempo hara manana,fuera_de_tema,despedida,0.47
+cuanto cuesta un iphone,fuera_de_tema,costos,0.64
+como aprendo a bailar,fuera_de_tema,contacto,0.22
+desde cuando existe la upq,institucion,calendario,0.31
+que es desarrollo humano en la upq,deporte_cultura,institucion,0.34

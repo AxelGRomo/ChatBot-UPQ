@@ -1,0 +1,26 @@
+texto,real,pred,confianza
+tienen doctorado,posgrado,servicios_estudiantiles,0.25
+donde esta la torre eiffel,fuera_de_tema,ubicacion,0.69
+cuanto mide el everest,fuera_de_tema,costos,0.46
+cuanto dura la carrera,carreras,costos,0.67
+es cara la upq,costos,institucion,0.59
+que es la mado,posgrado,fuera_de_tema,0.38
+tienen cafeteria,servicios_estudiantiles,carreras,0.31
+en que fecha es la convocatoria,admision,fuera_de_tema,0.24
+que onda,saludo,fuera_de_tema,0.44
+como bajo de peso,fuera_de_tema,inscripcion,0.3
+puedo prestar libros,servicios_estudiantiles,servicio_estadia,0.28
+informacion general de la universidad,institucion,transparencia,0.64
+como cambiar una llanta,fuera_de_tema,inscripcion,0.44
+cual es el precio del dolar,fuera_de_tema,costos,0.65
+puedo aprender frances en la upq,idiomas,fuera_de_tema,0.18
+existe comercio internacional y aduanas,carreras,fuera_de_tema,0.4
+contratos y licitaciones de la upq,transparencia,contacto,0.27
+que es la estancia profesional,servicio_estadia,titulacion,0.36
+requisitos de egreso,titulacion,admision,0.46
+correo de admision,contacto,admision,0.51
+que es desarrollo humano,deporte_cultura,fuera_de_tema,0.36
+cuanto dinero necesito para inscribirme,costos,admision,0.45
+informes de la universidad,transparencia,contacto,0.49
+quien es la rectora,institucion,fuera_de_tema,0.49
+a que hora abre la universidad,contacto,institucion,0.21

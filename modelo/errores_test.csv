@@ -1,0 +1,18 @@
+texto,real,pred,confianza
+existe comercio internacional y aduanas,carreras,fuera_de_tema,0.28
+chao,despedida,fuera_de_tema,0.22
+cuanto mide el everest,fuera_de_tema,costos,0.55
+cuanto dura la carrera,carreras,costos,0.85
+quien invento el telefono,fuera_de_tema,contacto,0.61
+a que hora abre la universidad,contacto,ubicacion,0.32
+donde se encuentra el campus,ubicacion,fuera_de_tema,0.22
+cuanto dinero necesito para inscribirme,costos,admision,0.66
+que opinas de la inteligencia artificial,fuera_de_tema,carreras,0.54
+como me doy de baja de la universidad,inscripcion,ubicacion,0.29
+terminamos por hoy,despedida,fuera_de_tema,0.24
+es cara la upq,costos,ubicacion,0.6
+correo de admision,contacto,admision,0.7
+como instalo python,fuera_de_tema,contacto,0.25
+donde esta la torre eiffel,fuera_de_tema,ubicacion,0.57
+carta de pasante,titulacion,fuera_de_tema,0.32
+en que fecha es la convocatoria,admision,becas,0.23

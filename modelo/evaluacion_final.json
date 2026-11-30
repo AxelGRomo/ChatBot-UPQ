@@ -1,0 +1,16 @@
+{
+  "modelo": "SVM lineal (calibrado)",
+  "umbral": 0.4,
+  "prueba_20": {
+    "F1_macro": 0.808,
+    "accuracy": 0.811,
+    "accuracy_con_fallback": 0.765,
+    "n": 132
+  },
+  "prueba_ciega": {
+    "F1_macro": 0.944,
+    "accuracy": 0.938,
+    "accuracy_con_fallback": 0.938,
+    "n": 97
+  }
+}
