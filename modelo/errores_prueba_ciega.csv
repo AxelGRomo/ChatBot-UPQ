@@ -1,7 +1,8 @@
 texto,real,pred,confianza
-cuanto cuesta entrar a la upq,costos,admision,0.44
-que tiempo hara manana,fuera_de_tema,despedida,0.47
-cuanto cuesta un iphone,fuera_de_tema,costos,0.64
-como aprendo a bailar,fuera_de_tema,contacto,0.22
-desde cuando existe la upq,institucion,calendario,0.31
-que es desarrollo humano en la upq,deporte_cultura,institucion,0.34
+donde me registro para la ficha,admision,estacionamiento,0.18
+a que hora atienden en las oficinas,contacto,fuera_de_tema,0.52
+donde encuentro su pagina oficial,contacto,ubicacion,0.31
+que tiempo hara manana,fuera_de_tema,despedida,0.4
+desde cuando existe la universidad politécnica de querétaro,institucion,carreras,0.33
+la universidad politécnica de querétaro es una universidad publica,institucion,transparencia,0.35
+donde veo el organigrama,institucion,fuera_de_tema,0.55

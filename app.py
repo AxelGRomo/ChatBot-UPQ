@@ -11,6 +11,7 @@ import joblib
 import streamlit as st
 import streamlit.components.v1 as components
 from preprocesamiento import limpiar_texto
+import dialogo
 
 def _umbral():
     """Umbral calibrado por entrenar.py (modelo/config.json); 0.45 si el archivo no existe."""
@@ -23,9 +24,9 @@ UMBRAL = _umbral()              # confianza mínima; por debajo se activa el fal
 LOGO = "assets/logo_upq.png"    # opcional: logo de la UPQ
 SITIO = "https://www.upq.mx"
 PAUSA_ESCRIBIENDO = 1.2         # segundos de la animación "Preparando respuesta"
-FALLBACK = ("No estoy seguro de haber entendido tu pregunta. Puedo ayudarte con admisión, oferta educativa, "
-            "costos, becas, reinscripción, calendario, contacto, servicio social/estadías, titulación y "
-            "servicios estudiantiles. ¿Podrías reformularla?")
+FALLBACK = ("Solo puedo responder preguntas sobre la UPQ: admisión, oferta educativa, posgrados, costos, becas, "
+            "reinscripción, calendario, contacto, servicio social/estadías, titulación, deporte y cultura, "
+            "idiomas, transparencia y servicios estudiantiles. ¿Podrías reformularla?")
 
 ETIQUETAS = {
     "saludo": "Saludo", "despedida": "Despedida", "ubicacion": "Ubicación", "carreras": "Oferta educativa",
@@ -35,7 +36,13 @@ ETIQUETAS = {
     "institucion": "Institución", "deporte_cultura": "Deporte y cultura", "idiomas": "Lengua extranjera",
     "transparencia": "Transparencia",
 }
-SIN_FUENTE = {"saludo", "despedida", "fallback"}   # intenciones que no muestran tarjeta de fuente oficial
+# Las intenciones carrera_* comparten etiqueta y tarjeta de fuente con "carreras"
+ETIQUETAS.update({k: "Oferta educativa" for k in (
+    "carrera_im", "carrera_itiid", "carrera_ita", "carrera_ima",
+    "carrera_idia", "carrera_la", "carrera_lcia")})
+ETIQUETAS.update({"estacionamiento": "Estacionamiento", "rectoria": "Rectoría", "modalidades": "Modalidades",
+                  "duracion_carreras": "Duración de carreras"})
+SIN_FUENTE = {"saludo", "despedida", "fallback", "ack"}   # intenciones sin tarjeta de fuente oficial
 NAVEGACION = [  # (icono Material, texto, pregunta enviada al clasificador)
     (":material/task_alt:", "Admisiones", "¿Cómo puedo ingresar a la universidad?"),
     (":material/menu_book:", "Oferta educativa", "¿Qué carreras ofrece la UPQ?"),
@@ -76,13 +83,26 @@ def cargar():
 
 modelo, vec, respuestas = cargar()
 
-def responder(texto):
+def clasificar(texto):
     probs = modelo.predict_proba(vec.transform([limpiar_texto(texto)]))[0]
     i = probs.argmax()
-    intencion, conf = modelo.classes_[i], float(probs[i])
+    return modelo.classes_[i], float(probs[i]), probs
+
+def responder(texto, mem):
+    """Clasifica, aplica el fallback por umbral y devuelve (texto, intención, confianza, sugerencias)."""
+    especial = dialogo.regla(texto, mem)                   # nombre, repetir, acuses, "más información"
+    if especial:
+        return especial
+    intencion, conf, probs = clasificar(texto)
     if intencion == "fuera_de_tema" or conf < UMBRAL:
-        return FALLBACK, "fallback", conf
-    return respuestas[intencion], intencion, conf
+        alterno = dialogo.con_contexto(texto, mem)         # frase corta: se reintenta con el tema anterior
+        if alterno:
+            i2, c2, p2 = clasificar(alterno)
+            if i2 != "fuera_de_tema" and c2 >= UMBRAL:
+                intencion, conf, probs = i2, c2, p2
+    if intencion == "fuera_de_tema" or conf < UMBRAL:
+        return dialogo.componer("fallback", FALLBACK, conf, mem, probs, modelo.classes_)
+    return dialogo.componer(intencion, respuestas[intencion], conf, mem, probs, modelo.classes_)
 
 # ---------------------------------------------------------------- estado
 st.set_page_config(page_title="UPQ Assistant", page_icon=":material/school:", layout="wide",
@@ -92,8 +112,8 @@ ss = st.session_state
 def ahora():
     return datetime.now().strftime("%H:%M")
 
-def conv_vacia():
-    return {"titulo": "Nueva conversación", "msgs": [], "hora": ahora()}
+def conv_vacia(nombre=None):
+    return {"titulo": "Nueva conversación", "msgs": [], "hora": ahora(), "mem": dialogo.memoria_nueva(nombre)}
 
 ss.setdefault("convs", [conv_vacia()])
 ss.setdefault("actual", 0)
@@ -112,7 +132,7 @@ def nueva():
         if not c["msgs"]:
             ss.actual = i
             return
-    ss.convs.insert(0, conv_vacia())
+    ss.convs.insert(0, conv_vacia(ss.convs[ss.actual].get("mem", {}).get("nombre")))   # conserva el nombre
     ss.actual = 0
 
 def abrir(i):
@@ -141,7 +161,7 @@ if pregunta:
     ss.responder_a = pregunta            # la respuesta se genera al final, tras mostrar la animación
 
 # ---------------------------------------------------------------- HTML de los mensajes
-URL = re.compile(r"(https?://[^\s<)]+)")
+URL = re.compile(r"(https?://[^\s<)]*[^\s<).,;:!?])")
 
 def texto_html(txt):
     seguro = html.escape(txt)
@@ -161,14 +181,20 @@ def html_bot(m):
     fuente = ""
     if m["intencion"] not in SIN_FUENTE:
         fuente = (f'<div class="src"><div class="src-i">{svg(P_DOC, 20, "#c8102e")}</div>'
-                  f'<div class="src-t"><small>Fuente oficial</small><b>{ETIQUETAS[m["intencion"]]} · Portal oficial UPQ</b></div>'
+                  f'<div class="src-t"><small>Fuente oficial</small><b>{ETIQUETAS.get(m["intencion"], "Información")} · Portal oficial UPQ</b></div>'
                   f'<a class="src-l" href="{SITIO}" target="_blank">Consultar fuente {svg(P_EXT, 13, "#0f172a")}</a></div>'
                   f'<div class="fn">{svg(P_OK, 13, "#0f7a43")} Información basada en páginas públicas oficiales de la UPQ.</div>')
     etiqueta = ETIQUETAS.get(m["intencion"], "Sin reconocer")
+    if m["intencion"] == "ack":
+        meta = m["hora"]
+    elif m["conf"] is None:                       # respuesta por reglas (repetir, "más información")
+        meta = f'{etiqueta} · {m["hora"]}'
+    else:
+        meta = f'{etiqueta} · confianza {m["conf"]:.0%} · {m["hora"]}'
     return (f'<div class="row b">{AV_BOT}<div class="card-b">'
             f'<div class="bh"><span class="nm">{svg(P_SPARK, 14)} UPQ Assistant</span>{pill}</div>'
             f'<div class="bt">{texto_html(m["txt"])}</div>{fuente}'
-            f'<div class="tm">{etiqueta} · confianza {m["conf"]:.0%} · {m["hora"]}</div></div></div>')
+            f'<div class="tm">{meta}</div></div></div>')
 
 TYPING = (f'<div class="row b">{AV_BOT}<div class="typing"><span class="d d1"></span><span class="d d2"></span>'
           '<span class="d d3"></span><span class="tl">Preparando respuesta</span></div></div>')
@@ -351,6 +377,12 @@ st.markdown("""
 .card-b, .bub-u {overflow-wrap:anywhere;}
 .st-key-hist .stButton>button>div, .st-key-cards .stButton>button>div {justify-content:flex-start; width:100%; text-align:left;}
 .st-key-nueva_hist button>div {justify-content:center !important;}
+.st-key-sugs {margin:-.3rem 0 .8rem 3rem;}
+.st-key-sugs .stButton>button {background:#fff; border:1px solid #c7d2fe; color:#0a2a7a; border-radius:999px; min-height:0;
+   padding:.3rem .9rem; font-size:.8rem; font-weight:600;}
+.st-key-sugs .stButton>button:hover {border-color:#c8102e; color:#c8102e;}
+.st-key-sugs .stButton>button p {margin:0; color:inherit;}
+@media (max-width: 700px) {.st-key-sugs {margin-left:0;}}
 </style>
 """, unsafe_allow_html=True)
 
@@ -361,6 +393,7 @@ def acerca():
              "Querétaro. Usa aprendizaje supervisado con scikit-learn: vectoriza tu pregunta con TF-IDF y un "
              f"clasificador entrenado la asigna a una de {len(modelo.classes_) - 1} intenciones, de las que obtiene la respuesta.")
     st.write(f"Si la confianza del modelo es menor a {UMBRAL:.0%}, el asistente te pedirá reformular la pregunta. "
+             "Recuerda el contexto de la conversación (tu nombre y el último tema) para responder de forma más natural. "
              "Todo se ejecuta en tu equipo, sin APIs ni servicios en la nube.")
     if st.button("Entendido", type="primary"):
         st.rerun()
@@ -448,12 +481,21 @@ else:
     cuerpo = "".join(html_usuario(m) if m["rol"] == "user" else html_bot(m) for m in conv["msgs"])
     st.markdown(cuerpo, unsafe_allow_html=True)
 
+    ultimo = conv["msgs"][-1]
+    if ultimo["rol"] == "assistant" and ultimo.get("sugs"):     # temas relacionados / "¿quisiste decir...?"
+        with st.container(key="sugs"):
+            cols = st.columns(len(ultimo["sugs"]))
+            for k, (etiqueta, pregunta_s) in enumerate(ultimo["sugs"]):
+                cols[k].button(etiqueta, key=f"sg_{ss.actual}_{len(conv['msgs'])}_{k}", on_click=enviar,
+                               args=(pregunta_s,), use_container_width=True)
+
     if ss.responder_a:                                   # animación "preparando respuesta"
         espacio = st.empty()
         espacio.markdown(TYPING, unsafe_allow_html=True)
         time.sleep(PAUSA_ESCRIBIENDO)
-        resp, intencion, conf = responder(ss.responder_a)
-        conv["msgs"].append({"rol": "assistant", "txt": resp, "intencion": intencion, "conf": conf, "hora": ahora()})
+        texto, intencion, conf, sugs = responder(ss.responder_a, conv.setdefault("mem", dialogo.memoria_nueva()))
+        conv["msgs"].append({"rol": "assistant", "txt": texto, "intencion": intencion, "conf": conf,
+                             "sugs": sugs, "hora": ahora()})
         ss.responder_a = None
         st.rerun()
 

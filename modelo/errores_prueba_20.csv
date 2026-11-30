@@ -1,26 +1,54 @@
 texto,real,pred,confianza
-tienen doctorado,posgrado,servicios_estudiantiles,0.25
-donde esta la torre eiffel,fuera_de_tema,ubicacion,0.69
-cuanto mide el everest,fuera_de_tema,costos,0.46
-cuanto dura la carrera,carreras,costos,0.67
-es cara la upq,costos,institucion,0.59
-que es la mado,posgrado,fuera_de_tema,0.38
-tienen cafeteria,servicios_estudiantiles,carreras,0.31
-en que fecha es la convocatoria,admision,fuera_de_tema,0.24
-que onda,saludo,fuera_de_tema,0.44
-como bajo de peso,fuera_de_tema,inscripcion,0.3
-puedo prestar libros,servicios_estudiantiles,servicio_estadia,0.28
-informacion general de la universidad,institucion,transparencia,0.64
-como cambiar una llanta,fuera_de_tema,inscripcion,0.44
-cual es el precio del dolar,fuera_de_tema,costos,0.65
-puedo aprender frances en la upq,idiomas,fuera_de_tema,0.18
-existe comercio internacional y aduanas,carreras,fuera_de_tema,0.4
-contratos y licitaciones de la upq,transparencia,contacto,0.27
-que es la estancia profesional,servicio_estadia,titulacion,0.36
-requisitos de egreso,titulacion,admision,0.46
-correo de admision,contacto,admision,0.51
-que es desarrollo humano,deporte_cultura,fuera_de_tema,0.36
-cuanto dinero necesito para inscribirme,costos,admision,0.45
-informes de la universidad,transparencia,contacto,0.49
-quien es la rectora,institucion,fuera_de_tema,0.49
-a que hora abre la universidad,contacto,institucion,0.21
+tienen doctorado,posgrado,carreras,0.28
+como hablo con un asesor,contacto,fuera_de_tema,0.53
+atienden por whatsapp,contacto,fuera_de_tema,0.43
+que es la mista,posgrado,fuera_de_tema,0.29
+cual es el telefono o extension de direccion academica,directorio,ubicacion,0.23
+requisitos de egreso,titulacion,admision,0.45
+beca para estudiar en estados unidos,fuera_de_tema,becas,0.77
+chao,despedida,fuera_de_tema,0.38
+donde esta el departamento de atencion psicologica,servicios_estudiantiles,fuera_de_tema,0.53
+donde veo mis calificaciones del tec,fuera_de_tema,inscripcion,0.71
+en que zona de queretaro queda la universidad politécnica de querétaro,ubicacion,fuera_de_tema,0.42
+cuantos idiomas hay en el mundo,fuera_de_tema,idiomas,0.38
+horario de atencion de la enfermeria de la universidad politécnica de querétaro,servicios_estudiantiles,fuera_de_tema,0.16
+que becas hay para nuevo ingreso,becas,admision,0.45
+calendario de dias festivos de estados unidos,fuera_de_tema,calendario,0.62
+horario de atencion del imss,fuera_de_tema,tramites_escolares,0.42
+a que hora cierran las oficinas,contacto,fuera_de_tema,0.49
+donde se ubica la ventanilla de servicios escolares,tramites_escolares,fuera_de_tema,0.46
+tienen cursos de aleman,idiomas,carreras,0.26
+puedo llevar a mi perro a pasear a los jardines de la universidad politécnica de querétaro,fuera_de_tema,estacionamiento,0.32
+informes de la universidad,transparencia,contacto,0.41
+marco juridico de la universidad,institucion,fuera_de_tema,0.17
+organigrama de la universidad politécnica de querétaro,institucion,fuera_de_tema,0.38
+hay banda de guerra,deporte_cultura,fuera_de_tema,0.56
+requisitos para entrar a la policia,fuera_de_tema,admision,0.52
+como consigo trabajo al egresar,servicio_estadia,fuera_de_tema,0.3
+como tramito el seguro contra accidentes para mi estancia,servicio_estadia,tramites_escolares,0.44
+saludos,saludo,fuera_de_tema,0.29
+quien es el responsable de la carrera de manufactura,directorio,fuera_de_tema,0.46
+la universidad politécnica de querétaro es gratuita,costos,institucion,0.12
+puedo grabar un video de tiktok en los laboratorios de la universidad politécnica de querétaro,fuera_de_tema,servicios_estudiantiles,0.59
+tienen ingenieria en redes y telecomunicaciones,carreras,directorio,0.39
+beca para primaria,fuera_de_tema,becas,0.83
+puedo ir en carro a la universidad politécnica de querétaro,estacionamiento,fuera_de_tema,0.32
+donde hago mis practicas de manejo,fuera_de_tema,servicio_estadia,0.65
+donde pido prestamos de equipo de computo o proyectores,servicios_estudiantiles,deporte_cultura,0.32
+tienen ingles en modalidad mixta,idiomas,modalidades,0.65
+donde dejo mi carro,estacionamiento,fuera_de_tema,0.45
+puedo pagar mi colegiatura con puntos de la tarjeta soriana o vales de despensa,fuera_de_tema,costos,0.61
+horario de atencion,contacto,fuera_de_tema,0.45
+egresado que tramites hago,titulacion,tramites_escolares,0.24
+carta de pasante,titulacion,fuera_de_tema,0.78
+como esta organizada la universidad,institucion,ubicacion,0.28
+todavia alcanzo ficha para entrar este ano,admision,fuera_de_tema,0.33
+donde esta la coordinacion de deportes y cultura,deporte_cultura,directorio,0.46
+hay pokeparadas de pokemon go dentro de la universidad politécnica de querétaro,fuera_de_tema,carreras,0.19
+dias inhabiles de la universidad,calendario,contacto,0.15
+ya termine la carrera que sigue,titulacion,fuera_de_tema,0.28
+horario de atencion de oficinas,contacto,fuera_de_tema,0.43
+tienen basquetbol,deporte_cultura,fuera_de_tema,0.38
+cuanto dinero necesito para inscribirme,costos,admision,0.43
+que es la universidad politécnica de querétaro,institucion,ubicacion,0.24
+atienden los sabados,contacto,fuera_de_tema,0.51

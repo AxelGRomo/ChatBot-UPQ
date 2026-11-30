@@ -1,6 +1,6 @@
 modelo,F1 CV (media),F1 CV (desv),Accuracy CV (media)
-SVM lineal (calibrado),0.804,0.037,0.813
-Regresión Logística,0.801,0.027,0.813
-Naive Bayes,0.729,0.047,0.747
-"KNN (k=5, coseno)",0.659,0.041,0.683
-Baseline (clase más frecuente),0.006,0.0,0.065
+SVM lineal (calibrado),0.786,0.02,0.785
+Regresión Logística,0.786,0.024,0.79
+Naive Bayes,0.677,0.028,0.696
+"KNN (k=5, coseno)",0.669,0.032,0.657
+Baseline (clase más frecuente),0.01,0.0,0.183
