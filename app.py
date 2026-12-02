@@ -59,8 +59,9 @@ SUGERENCIAS = [
     ("¿Dónde consulto el calendario escolar?", "Fechas y periodos importantes", ":material/calendar_month:"),
 ]
 
-# ---------------------------------------------------------------- íconos SVG (estilo Lucide)
+# ---------------------------------------------------------------- iconos SVG (estilo Lucide)
 def svg(paths, size=18, color="#0a2a7a", fill="none"):
+    # Construye un icono SVG reutilizable con las rutas proporcionadas.
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 24 24" fill="{fill}" '
             f'stroke="{color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{paths}</svg>')
 
@@ -75,6 +76,7 @@ P_OK = '<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'
 # ---------------------------------------------------------------- modelo
 @st.cache_resource
 def cargar():
+    # Carga una sola vez el modelo, el vectorizador y las respuestas.
     modelo = joblib.load("modelo/modelo.pkl")
     vec = joblib.load("modelo/vectorizador.pkl")
     with open("modelo/respuestas.json", encoding="utf-8") as f:      # generado por entrenar.py
@@ -84,6 +86,7 @@ def cargar():
 modelo, vec, respuestas = cargar()
 
 def clasificar(texto):
+    # Limpia el texto y calcula la intención con mayor probabilidad.
     probs = modelo.predict_proba(vec.transform([limpiar_texto(texto)]))[0]
     i = probs.argmax()
     return modelo.classes_[i], float(probs[i]), probs
@@ -105,14 +108,17 @@ def responder(texto, mem):
     return dialogo.componer(intencion, respuestas[intencion], conf, mem, probs, modelo.classes_)
 
 # ---------------------------------------------------------------- estado
+# Configura la página y crea el estado compartido de la interfaz.
 st.set_page_config(page_title="UPQ Assistant", page_icon=":material/school:", layout="wide",
                    initial_sidebar_state="collapsed")
 ss = st.session_state
 
 def ahora():
+    # Devuelve la hora actual para marcar los mensajes.
     return datetime.now().strftime("%H:%M")
 
 def conv_vacia(nombre=None):
+    # Crea una conversación nueva con memoria independiente.
     return {"titulo": "Nueva conversación", "msgs": [], "hora": ahora(), "mem": dialogo.memoria_nueva(nombre)}
 
 ss.setdefault("convs", [conv_vacia()])
@@ -121,12 +127,15 @@ ss.setdefault("responder_a", None)
 ss.setdefault("menu", False)             # cajón de navegación (solo pantallas chicas)
 
 def abrir_menu():
+    # Muestra el menú lateral en pantallas pequeñas.
     ss.menu = True
 
 def cerrar_menu():
+    # Oculta el menú lateral en pantallas pequeñas.
     ss.menu = False
 
 def nueva():
+    # Abre una conversación vacía o crea una nueva.
     ss.menu = False
     for i, c in enumerate(ss.convs):          # reutiliza una conversación vacía si ya existe
         if not c["msgs"]:
@@ -136,24 +145,29 @@ def nueva():
     ss.actual = 0
 
 def abrir(i):
+    # Selecciona una conversación del historial.
     ss.actual = i
     ss.menu = False
 
 def borrar_historial():
+    # Reinicia las conversaciones y el estado de respuesta.
     ss.convs = [conv_vacia()]
     ss.actual = 0
     ss.responder_a = None
     ss.menu = False
 
 def enviar(pregunta):
+    # Guarda la pregunta pendiente y cierra el menú.
     ss.pending = pregunta
     ss.menu = False
 
 # ---------------------------------------------------------------- recibir pregunta
+# Lee el texto escrito o una pregunta enviada desde un botón.
 prompt = st.chat_input("Escribe tu pregunta sobre la UPQ...")
 pregunta = prompt or ss.pop("pending", None)
 conv = ss.convs[ss.actual]
 if pregunta:
+    # Asigna el título y agrega el mensaje del usuario al historial.
     if not conv["msgs"]:
         conv["titulo"] = pregunta if len(pregunta) <= 34 else pregunta[:33] + "…"
         conv["hora"] = ahora()
@@ -164,6 +178,7 @@ if pregunta:
 URL = re.compile(r"(https?://[^\s<)]*[^\s<).,;:!?])")
 
 def texto_html(txt):
+    # Convierte texto seguro a HTML y transforma enlaces en etiquetas clicables.
     seguro = html.escape(txt)
     seguro = URL.sub(r'<a href="\1" target="_blank">\1</a>', seguro)
     return "".join(f'<div class="para">{p}</div>' for p in re.split(r"\n+", seguro) if p.strip())
@@ -171,10 +186,12 @@ def texto_html(txt):
 AV_BOT = f'<div class="av-b">{svg(P_FACE, 22)}</div>'
 
 def html_usuario(m):
+    # Genera la burbuja HTML del mensaje enviado por el usuario.
     return (f'<div class="row u"><div class="bub-u">{html.escape(m["txt"])}<span class="t">{m["hora"]}</span></div>'
             f'<div class="av-u">TÚ</div></div>')
 
 def html_bot(m):
+    # Construye la tarjeta visual de una respuesta del asistente.
     ok = m["intencion"] != "fallback"
     pill = (f'<span class="pill-ok">{svg(P_OK, 12, "#0f7a43")} Respuesta lista</span>' if ok
             else '<span class="pill-warn">Sin coincidencia</span>')
@@ -200,6 +217,7 @@ TYPING = (f'<div class="row b">{AV_BOT}<div class="typing"><span class="d d1"></
           '<span class="d d3"></span><span class="tl">Preparando respuesta</span></div></div>')
 
 # ---------------------------------------------------------------- estilos
+# Define la apariencia adaptable del menú, el chat y los mensajes.
 st.markdown("""
 <style>
 #MainMenu, footer, header[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stAppDeployButton"],
@@ -389,6 +407,7 @@ st.markdown("""
 # ---------------------------------------------------------------- modal "Acerca del asistente"
 @st.dialog("Acerca de UPQ Assistant")
 def acerca():
+    # Explica brevemente cómo clasifica y responde el asistente.
     st.write("Asistente universitario local para resolver preguntas frecuentes de la Universidad Politécnica de "
              "Querétaro. Usa aprendizaje supervisado con scikit-learn: vectoriza tu pregunta con TF-IDF y un "
              f"clasificador entrenado la asigna a una de {len(modelo.classes_) - 1} intenciones, de las que obtiene la respuesta.")
@@ -399,6 +418,7 @@ def acerca():
         st.rerun()
 
 def lista_historial(prefijo):
+    # Muestra las conversaciones con mensajes y permite abrirlas.
     hay = False
     for i, c in enumerate(ss.convs):
         if c["msgs"]:
@@ -412,6 +432,7 @@ def lista_historial(prefijo):
 
 # ---------------------------------------------------------------- navegación (fija en escritorio, cajón en celular)
 with st.container(key="nav_open" if ss.menu else "nav"):
+    # Contiene el menú lateral y sus accesos rápidos.
     with st.container(key="navclose"):
         st.button("", icon=":material/close:", key="btn_cerrar", on_click=cerrar_menu)
     if os.path.exists(LOGO):
@@ -425,6 +446,7 @@ with st.container(key="nav_open" if ss.menu else "nav"):
     st.button("Inicio del asistente", icon=":material/auto_awesome:", key="inicio", on_click=nueva, use_container_width=True)
 
     st.markdown('<div class="sec">INFORMACIÓN UPQ</div>', unsafe_allow_html=True)
+    # Convierte cada opción del menú en una pregunta enviada al asistente.
     for ico, texto, preg in NAVEGACION:
         st.button(texto, icon=ico, key=f"go_{texto}", on_click=enviar, args=(preg,), use_container_width=True)
 
@@ -439,6 +461,7 @@ with st.container(key="nav_open" if ss.menu else "nav"):
 
 # ---------------------------------------------------------------- panel de conversaciones (escritorio ancho)
 with st.container(key="hist"):
+    # Muestra el historial completo en pantallas grandes.
     c1, c2 = st.columns([3, 1.4], vertical_alignment="center")
     c1.markdown('<p class="esp">TU ESPACIO</p><p class="tit">Conversaciones</p>', unsafe_allow_html=True)
     c2.button("Nueva", key="nueva_hist", on_click=nueva)
@@ -449,9 +472,11 @@ with st.container(key="hist"):
 
 # ---------------------------------------------------------------- botón hamburguesa (pantallas chicas)
 with st.container(key="menubtn"):
+    # Muestra el botón para abrir el menú en pantallas pequeñas.
     st.button("", icon=":material/menu:", key="btn_menu", on_click=abrir_menu)
 
 # ---------------------------------------------------------------- pantalla principal
+# Renderiza la barra superior y decide si muestra inicio o conversación.
 st.markdown(
     f'<div class="top"><div class="bc"><span class="pre">UPQ Assistant &nbsp;/&nbsp; </span><b>Asistente universitario</b></div>'
     f'<div><span class="pill"><i></i><span class="pt">Sistema local activo</span></span>'
@@ -461,6 +486,7 @@ st.markdown(
 
 conv = ss.convs[ss.actual]
 if not conv["msgs"]:
+    # Presenta el asistente y sus preguntas sugeridas.
     st.markdown(
         f'<div class="hero"><div class="bot">{svg(P_FACE, 46)}</div>'
         f'<div class="tag">{svg(P_CAP, 14)} TU GUÍA UNIVERSITARIA</div>'
@@ -474,6 +500,7 @@ if not conv["msgs"]:
                 st.button(f"**{q}**\n\n{sub}", icon=ico, key=f"sug_{k}", on_click=enviar, args=(q,),
                           use_container_width=True)
 else:
+    # Renderiza el encabezado y todos los mensajes del chat.
     st.markdown('<div class="chat-head">' + AV_BOT +
                 '<div class="who"><b>UPQ Assistant</b><small>Información institucional verificada</small></div>'
                 '<div class="disp"><i></i>Disponible</div></div>'
@@ -484,12 +511,14 @@ else:
     ultimo = conv["msgs"][-1]
     if ultimo["rol"] == "assistant" and ultimo.get("sugs"):     # temas relacionados / "¿quisiste decir...?"
         with st.container(key="sugs"):
+            # Crea botones con temas relacionados a la respuesta.
             cols = st.columns(len(ultimo["sugs"]))
             for k, (etiqueta, pregunta_s) in enumerate(ultimo["sugs"]):
                 cols[k].button(etiqueta, key=f"sg_{ss.actual}_{len(conv['msgs'])}_{k}", on_click=enviar,
                                args=(pregunta_s,), use_container_width=True)
 
     if ss.responder_a:                                   # animación "preparando respuesta"
+        # Genera la respuesta después de mostrar la animación de escritura.
         espacio = st.empty()
         espacio.markdown(TYPING, unsafe_allow_html=True)
         time.sleep(PAUSA_ESCRIBIENDO)

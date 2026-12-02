@@ -1,7 +1,7 @@
 # UPQ Assistant – Tarea Especial 2/2 (FIA 215)
 
 Asistente virtual de preguntas frecuentes de la **Universidad Politécnica de Querétaro** con **aprendizaje supervisado local**:
-TF-IDF (n-gramas de caracteres) + Regresión Logística, comparada contra SVM lineal, Naive Bayes y KNN.
+TF-IDF (n-gramas de caracteres de 2 a 5) + SVM lineal calibrado, comparado contra Regresión Logística, Naive Bayes, KNN y un modelo baseline.
 No usa APIs comerciales ni servicios en la nube.
 
 **Integrantes:** (agregar nombres)
@@ -9,45 +9,26 @@ No usa APIs comerciales ni servicios en la nube.
 ## Estructura
 | Archivo | Para qué sirve |
 |---|---|
-| `data/corpus_upq.csv` | Corpus: `texto`, `intencion`, `respuesta` (18 intenciones + `fuera_de_tema`, 21 a 43 variantes c/u) |
-| `data/prueba_ciega.csv` | Frases que nunca se usan para entrenar; solo para medir |
-| `generar_corpus.py` | Genera el CSV (aquí se editan frases y respuestas) |
-| `preprocesamiento.py` | Limpieza de texto |
+| `data/corpus_upq.csv` | Corpus principal: `texto`, `intencion`, `respuesta` (31 intenciones institucionales + `fuera_de_tema`, 1,516 filas en total) |
+| `data/prueba_ciega.csv` | Conjunto aislado de 97 frases inéditas que nunca se usan para entrenar; solo para medir rendimiento final |
+| `generar_corpus.py` | Genera el CSV a partir de frases base, variantes, ejemplos trampa y extrae `modelo/vocabulario.json` (1,205 palabras) |
+| `preprocesamiento.py` | Normalización de texto (minúsculas, sin acentos ni signos, expansión de abreviaturas y corrección ortográfica contra el vocabulario) |
+| `dialogo.py` | Gestor local de diálogo: memoria de conversación (nombre, último tema, carrera consultada), reglas rápidas y sugerencias de seguimiento |
 | `entrenar.py` | Compara 4 algoritmos + baseline (validación cruzada solo con entrenamiento), calibra el umbral, evalúa al final en prueba y prueba ciega, y guarda el modelo |
-| `entrenamiento_modelo.ipynb` | Ciclo de vida documentado (CSV → limpieza → TF-IDF → comparativa → matrices → umbral) |
-| `modelo/` | `modelo.pkl`, `vectorizador.pkl`, `config.json` (umbral), `respuestas.json`, `comparativa.csv`, `evaluacion_final.json`, matrices `cm_*.png`, `umbral.png`, `errores_*.csv` |
+| `entrenamiento_modelo.ipynb` | Ciclo de vida documentado (CSV -> limpieza -> TF-IDF -> comparativa -> matrices -> umbral) |
+| `modelo/` | `modelo.pkl`, `vectorizador.pkl`, `config.json` (umbral), `respuestas.json`, `vocabulario.json`, `comparativa.csv`, `evaluacion_final.json`, matrices `cm_*.png`, `umbral.png`, `errores_*.csv` |
 | `probar_modelo.py` | Prueba rápida por consola (`--chat` para modo interactivo) |
-| `app.py` | Interfaz de chat en Streamlit con fallback por umbral de confianza |
+| `app.py` | Interfaz de chat en Streamlit con historial de conversaciones, fuentes oficiales y fallback por umbral de confianza |
 | `.streamlit/config.toml` | Tema claro de la interfaz |
 
 ## Ejecución paso a paso
 ```bash
 git clone <URL_DEL_REPO>
 cd <carpeta_del_repo>
-python -m venv venv
-source venv/bin/activate        # Windows CMD: venv\Scripts\activate
+python -m venv .venv
+source .venv/bin/activate        # Windows CMD/PowerShell: .venv\Scripts\activate
 pip install -r requirements.txt
-python generar_corpus.py        # (opcional) regenera el CSV
+python generar_corpus.py        # (opcional) regenera el CSV y vocabulario.json
 python entrenar.py              # entrena, compara y guarda modelo/*.pkl
-python probar_modelo.py         # (opcional) prueba rápida
+python probar_modelo.py         # (opcional) prueba rápida en consola
 streamlit run app.py            # abre el chat en http://localhost:8501
-```
-Notebook: `jupyter notebook entrenamiento_modelo.ipynb`
-
-## Cómo funciona
-1. La pregunta se limpia (minúsculas, sin acentos ni signos).
-2. TF-IDF la convierte en un vector numérico.
-3. El clasificador devuelve una probabilidad por intención.
-4. **Fallback:** si la intención ganadora es `fuera_de_tema` o su probabilidad es menor al umbral (`modelo/config.json`, calibrado en `entrenar.py`), el chat pide reformular la pregunta. Si no, responde con la respuesta de la columna `respuesta`.
-
-## Evaluación (protocolo sin contaminación)
-1. El corpus se divide en entrenamiento (80 %) y prueba (20 %).
-2. La validación cruzada 5×3 (F1 macro) se hace **solo** con el entrenamiento y sirve para elegir el algoritmo.
-3. El umbral de confianza se calibra con probabilidades fuera de muestra del entrenamiento.
-4. La prueba del 20 % y la prueba ciega se evalúan una sola vez, al final.
-5. El modelo de producción se reentrena con todo el corpus.
-
-Resultados, matrices de confusión y tablas de errores en `modelo/` y en el notebook.
-
-## Separación de responsabilidades
-`app.py` solo carga `modelo.pkl`, `vectorizador.pkl`, `config.json` y `respuestas.json` (generados por `entrenar.py`), recibe el mensaje, aplica el fallback y devuelve la respuesta. Usa la misma función `limpiar_texto` de `preprocesamiento.py` que el entrenamiento. No entrena ni lee el corpus.
